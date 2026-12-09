@@ -950,3 +950,93 @@ label small {
     animation: none !important;
   }
 }
+
+/* Motion layer: recipes adapted from transitions.dev (texts reveal, modal, accordion).
+   Fades run for everyone; movement, scale and blur only with prefers-reduced-motion: no-preference. */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+    filter: blur(4px);
+  }
+}
+
+/* Booking modal: the backdrop fades and the form scales up; both play back on close.
+   The close fade needs discrete display transitions (Chromium, Safari 18+); elsewhere it closes instantly. */
+.modal-backdrop {
+  opacity: 1;
+  transition: opacity 250ms var(--ease-out-soft), display 250ms;
+  transition-behavior: allow-discrete;
+}
+
+.modal-backdrop[hidden] {
+  opacity: 0;
+  transition-duration: 150ms;
+}
+
+@starting-style {
+  .modal-backdrop:not([hidden]) {
+    opacity: 0;
+  }
+}
+
+/* FAQ answers slide open and shut */
+.faq-list details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+
+.faq-list details:not([open])::details-content {
+  block-size: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .modal {
+    transition: scale 250ms var(--ease-out-soft), translate 250ms var(--ease-out-soft);
+  }
+
+  .modal-backdrop[hidden] .modal {
+    scale: 0.96;
+    transition-duration: 150ms;
+  }
+
+  @starting-style {
+    .modal-backdrop:not([hidden]) .modal {
+      scale: 0.96;
+      translate: 0 8px;
+    }
+  }
+
+  /* Hero: eyebrow, headline and copy land one after another, the clinic card last */
+  .hero-copy > * {
+    animation: rise-in 650ms var(--ease-out-soft) backwards;
+  }
+
+  .hero-copy > :nth-child(2) { animation-delay: 60ms; }
+  .hero-copy > :nth-child(3) { animation-delay: 120ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 180ms; }
+  .hero-copy > :nth-child(5) { animation-delay: 240ms; }
+
+  .clinic-card {
+    animation: rise-in 750ms 280ms var(--ease-out-soft) backwards;
+  }
+
+  .faq-list details::details-content {
+    transition: block-size 300ms var(--ease-out-soft), content-visibility 300ms;
+    transition-behavior: allow-discrete;
+  }
+
+  /* Sections fade up as they scroll into view (scroll-driven; simply shown where unsupported) */
+  @supports (animation-timeline: view()) {
+    main > .section {
+      animation: rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 50%;
+    }
+  }
+}
